@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using DeskTodo.Models;
@@ -29,7 +30,14 @@ namespace DeskTodo.Services
         private sealed class LocationConfig
         {
             public string? DataDir { get; set; }
+            public List<string>? Directories { get; set; }
         }
+
+        /// <summary>切换开始前触发，供界面把尚未落盘的改动写入当前目录。</summary>
+        public static event Action? DataDirChanging;
+
+        /// <summary>活动数据目录切换完成后触发。</summary>
+        public static event Action? DataDirChanged;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -69,68 +77,231 @@ namespace DeskTodo.Services
             }
         }
 
-        public static bool UsesDefaultDir => PathsEqual(DataDir, DefaultDataDir);
-
         private static string LocationPath => Path.Combine(DefaultDataDir, "location.json");
 
-        /// <summary>切换数据目录，并把当前目录中的全部数据复制到新目录。</summary>
-        public static bool ChangeDataDir(string newDir, bool overwriteExisting = false)
+        public static bool IsActiveDataDir(string dir)
+        {
+            try
+            {
+                return PathsEqual(DataDir, dir);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool IsDefaultDataDir(string dir)
+        {
+            try
+            {
+                return PathsEqual(DefaultDataDir, dir);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool IsSamePath(string left, string right)
+        {
+            try
+            {
+                return PathsEqual(left, right);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool IsKnownDataDir(string dir) =>
+            KnownDataDirs.Any(known => IsSamePath(known, dir));
+
+        /// <summary>默认目录、当前活动目录以及用户添加过的全部目录（去重后按加入顺序）。</summary>
+        public static IReadOnlyList<string> KnownDataDirs
+        {
+            get
+            {
+                lock (Sync)
+                {
+                    return CollectDirectories(null);
+                }
+            }
+        }
+
+        /// <summary>把已有目录设为活动目录，不复制任何文件。</summary>
+        public static bool SetActiveDataDir(string dir)
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+            {
+                throw new ArgumentException("请选择数据目录");
+            }
+
+            var target = Path.GetFullPath(dir.Trim());
+            if (PathsEqual(DataDir, target)) return false;
+
+            DataDirChanging?.Invoke();
+
+            lock (Sync)
+            {
+                var current = Path.GetFullPath(DataDir);
+                EnsureSeparate(current, target);
+
+                Directory.CreateDirectory(target);
+                SaveLocation(target, CollectDirectories(target));
+                _dataDir = target;
+            }
+
+            DataDirChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>切换到新目录，可选择是否把当前目录的数据复制过去。</summary>
+        public static bool ChangeDataDir(string newDir, bool copyCurrent)
         {
             if (string.IsNullOrWhiteSpace(newDir))
             {
                 throw new ArgumentException("请选择数据目录");
             }
 
-            var current = Path.GetFullPath(DataDir);
             var target = Path.GetFullPath(newDir.Trim());
+            var current = Path.GetFullPath(DataDir);
             if (PathsEqual(current, target)) return false;
 
+            EnsureSeparate(current, target);
+
+            DataDirChanging?.Invoke();
+
+            lock (Sync)
+            {
+                current = Path.GetFullPath(DataDir);
+                if (PathsEqual(current, target)) return false;
+
+                Directory.CreateDirectory(target);
+                if (copyCurrent)
+                {
+                    if (HasDeskTodoData(target))
+                    {
+                        throw new InvalidOperationException("该目录已包含 DeskTodo 数据，无法直接复制");
+                    }
+
+                    CopyAll(current, target);
+                }
+
+                SaveLocation(target, CollectDirectories(target));
+                _dataDir = target;
+            }
+
+            DataDirChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>从目录列表移除（不删除任何文件）；默认目录与活动目录不能移除。</summary>
+        public static bool ForgetDataDir(string dir)
+        {
+            if (string.IsNullOrWhiteSpace(dir)) return false;
+
+            var target = Path.GetFullPath(dir.Trim());
+            if (IsDefaultDataDir(target) || IsActiveDataDir(target)) return false;
+
+            lock (Sync)
+            {
+                var dirs = CollectDirectories(null)
+                    .Where(known => !PathsEqual(known, target))
+                    .ToList();
+                SaveLocation(DataDir, dirs);
+            }
+
+            return true;
+        }
+
+        public static bool ContainsData(string dir)
+        {
+            try
+            {
+                return HasDeskTodoData(Path.GetFullPath(dir));
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static List<string> CollectDirectories(string? extra)
+        {
+            var result = new List<string>();
+
+            void Add(string? dir)
+            {
+                if (string.IsNullOrWhiteSpace(dir)) return;
+                string full;
+                try
+                {
+                    full = Path.GetFullPath(dir);
+                }
+                catch
+                {
+                    return;
+                }
+
+                if (result.Any(known => PathsEqual(known, full))) return;
+                result.Add(full);
+            }
+
+            Add(DefaultDataDir);
+            Add(DataDir);
+
+            var saved = LoadLocationConfig().Directories;
+            if (saved != null)
+            {
+                foreach (var dir in saved) Add(dir);
+            }
+
+            Add(extra);
+            return result;
+        }
+
+        private static void EnsureSeparate(string current, string target)
+        {
             if (IsSameOrNested(target, current) || IsSameOrNested(current, target))
             {
                 throw new InvalidOperationException("新目录不能与当前数据目录相同或互相包含");
             }
+        }
 
-            Directory.CreateDirectory(target);
-            if (!overwriteExisting && HasDeskTodoData(target))
+        private static LocationConfig LoadLocationConfig()
+        {
+            try
             {
-                throw new InvalidOperationException("该目录已包含 DeskTodo 数据，请选择其他目录");
+                if (!File.Exists(LocationPath)) return new LocationConfig();
+                return JsonSerializer.Deserialize<LocationConfig>(
+                    File.ReadAllText(LocationPath), JsonOptions) ?? new LocationConfig();
             }
-
-            CopyAll(current, target);
-            SaveLocation(target);
-            _dataDir = target;
-            return true;
+            catch
+            {
+                return new LocationConfig();
+            }
         }
 
         private static string? TryLoadLocation()
         {
-            try
-            {
-                if (!File.Exists(LocationPath)) return null;
-                var config = JsonSerializer.Deserialize<LocationConfig>(
-                    File.ReadAllText(LocationPath), JsonOptions);
-                var dir = config?.DataDir;
-                return !string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir)
-                    ? Path.GetFullPath(dir)
-                    : null;
-            }
-            catch
-            {
-                return null;
-            }
+            var dir = LoadLocationConfig().DataDir;
+            return !string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir)
+                ? Path.GetFullPath(dir)
+                : null;
         }
 
-        private static void SaveLocation(string dir)
+        private static void SaveLocation(string active, List<string> directories)
         {
             Directory.CreateDirectory(DefaultDataDir);
-            if (PathsEqual(dir, DefaultDataDir))
+            var config = new LocationConfig
             {
-                if (File.Exists(LocationPath)) File.Delete(LocationPath);
-                return;
-            }
+                DataDir = Path.GetFullPath(active),
+                Directories = directories
+            };
 
-            WriteAtomic(LocationPath, JsonSerializer.Serialize(
-                new LocationConfig { DataDir = dir }, JsonOptions));
+            WriteAtomic(LocationPath, JsonSerializer.Serialize(config, JsonOptions));
         }
 
         private static void CopyAll(string source, string target)

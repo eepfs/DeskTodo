@@ -5,6 +5,7 @@ dist/
 
 # ---- Local code index / tooling data ----
 .codegraph/
+.promo/
 
 # ---- Local AI/dev notes (not published) ----
 agent.md

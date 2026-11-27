@@ -55,7 +55,7 @@ namespace DeskTodo.Views
         private readonly ObservableCollection<TaskGroup> _groups;
         private readonly ListCollectionView _view;
         private readonly TaskComparer _comparer;
-        private readonly AppSettings _settings;
+        private AppSettings _settings;
         private readonly DispatcherTimer _clockTimer;
         private readonly DispatcherTimer _saveTimer;
         private readonly DispatcherTimer _savePosTimer;
@@ -199,6 +199,9 @@ namespace DeskTodo.Views
             QuickBox.TextChanged += (_, _) => UpdateQuickPlaceholder();
             QuickBox.LostKeyboardFocus += (_, _) => ScheduleCollapseCheck();
             UpdateQuickPlaceholder();
+
+            Store.DataDirChanging += Store_DataDirChanging;
+            Store.DataDirChanged += Store_DataDirChanged;
 
             SourceInitialized += MainWindow_SourceInitialized;
             Loaded += MainWindow_Loaded;
@@ -2305,6 +2308,9 @@ namespace DeskTodo.Views
             _startupTimer.Stop();
             _collapseTimer.Stop();
 
+            Store.DataDirChanging -= Store_DataDirChanging;
+            Store.DataDirChanged -= Store_DataDirChanged;
+
             if (_strip != null)
             {
                 _strip.Close();
@@ -2350,6 +2356,115 @@ namespace DeskTodo.Views
         private void SaveTasksNow()
         {
             Store.SaveTasks(_tasks);
+        }
+
+        private void Store_DataDirChanging()
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.Invoke(FlushBeforeDataDirChange);
+                return;
+            }
+
+            FlushBeforeDataDirChange();
+        }
+
+        private void FlushBeforeDataDirChange()
+        {
+            _saveTimer.Stop();
+            Store.SaveTasks(_tasks);
+            SaveWindowPosition();
+            Store.SaveSettings(_settings);
+        }
+
+        private void Store_DataDirChanged()
+        {
+            if (_exiting) return;
+            Dispatcher.BeginInvoke(new Action(ReloadFromDataDir));
+        }
+
+        private void ReloadFromDataDir()
+        {
+            if (_exiting) return;
+
+            _saveTimer.Stop();
+            _savePosTimer.Stop();
+            HideSnack();
+            _notified.Clear();
+
+            foreach (var task in _tasks)
+            {
+                task.PropertyChanged -= Task_PropertyChanged;
+            }
+
+            var groups = Store.LoadGroups();
+            var tasks = Store.LoadTasks();
+            _settings = Store.LoadSettings();
+            _settings.AutoStart = AutoStart.IsEnabled();
+
+            // 主题是界面偏好，不属于某个数据目录：切换目录时保持当前主题并写入新目录。
+            _settings.Theme = ThemeManager.Current.ToString();
+
+            _groups.Clear();
+            foreach (var group in groups)
+            {
+                _groups.Add(group);
+            }
+
+            var migrated = false;
+            _tasks.Clear();
+            foreach (var task in tasks)
+            {
+                if (!_groups.Any(g => g.Id == task.GroupId))
+                {
+                    task.GroupId = TaskGroups.DefaultId;
+                    migrated = true;
+                }
+
+                task.PropertyChanged += Task_PropertyChanged;
+                _tasks.Add(task);
+            }
+
+            if (migrated) Store.SaveTasks(_tasks);
+
+            _quickPriority = Math.Clamp(_settings.QuickPriority, 0, 2);
+            _filter = ParseFilter(_settings.Filter);
+            _sortMode = ParseSort(_settings.Sort);
+            _groupFilterId = _groups.Any(g => g.Id == _settings.Group) ? _settings.Group : TaskGroups.AllId;
+            if (_groupFilterId != _settings.Group)
+            {
+                _settings.Group = _groupFilterId;
+                Store.SaveSettings(_settings);
+            }
+
+            _comparer.Mode = _sortMode;
+            _view.CustomSort = _sortMode == TaskSortMode.Custom ? null : _comparer;
+            _view.Filter = FilterPredicate;
+
+            SetTopmost(_settings.Topmost);
+
+            _ready = false;
+            InitFilterUi();
+            InitSortUi();
+            _ready = true;
+
+            if (!_settings.AutoCollapse && _collapsed)
+            {
+                ExpandFromDock(true);
+            }
+
+            UpdateQuickPriorityUi();
+            UpdateQuickPlaceholder();
+            UpdatePinVisual();
+            UpdateThemeUi();
+            UpdateCollapseUi();
+            UpdateAutoStartUi();
+            UpdateGroupUi();
+            RefreshView();
+
+            _settings.Left = Left;
+            _settings.Top = Top;
+            Store.SaveSettings(_settings);
         }
 
         // ================== 撤销提示 ==================

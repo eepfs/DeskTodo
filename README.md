@@ -146,11 +146,12 @@ DeskTodo 把一份轻量的待办清单固定在桌面上，随时可见、随�
 | `groups.json` | 分组定义 |
 | `settings.json` | 窗口位置、主题、筛选、排序、默认优先级、自启、贴边收起等设置 |
 | `attachments/<事项ID>/` | 该事项的图片与文件附件副本 |
-| `location.json` | 仅在自定义数据目录时存在，记录目录指针 |
+| `location.json` | 位于默认目录，记录当前活动目录与已添加的目录列表 |
 
 - 保存采用「写临时文件 → 原子替换」，尽量避免写入中断导致文件损坏
 - 读取失败时会把原文件备份为 `.bak`，并以空数据启动，不影响继续使用
-- 可在「设置」中更改数据目录：会把现有的待办、分组、设置和附件复制到新目录并立即切换；也可一键恢复默认目录
+- 可在「设置」中管理多个数据目录：每个目录的数据彼此独立，适合按类别分开存放；点击目录或「切换」即可设为活动目录，切换后立即生效
+- 添加新目录时可以选择是否把当前目录中的待办、分组、设置和附件复制过去；从列表移除目录不会删除其中的文件
 - 测试或便携场景可用环境变量 `DESKTODO_DATA_DIR` 指定数据目录，优先级最高
 - DeskTodo 不会上传任何数据，也没有账号体系
 
@@ -174,7 +175,8 @@ dotnet build -c Release
 
 # 发布为单文件、自包含 exe（产物在 dist/）
 dotnet publish -c Release -r win-x64 --self-contained true \
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+  -p:EnableCompressionInSingleFile=true -o dist
 ```
 
 > `bin/`、`obj/`、`dist/` 以及本地代码索引 `.codegraph/` 均已加入 `.gitignore`，不纳入版本管理。
@@ -189,7 +191,7 @@ App.xaml / App.xaml.cs      应用入口、单实例控制、全局异常处理
 Views/                      主窗口与全部对话框 / 侧边抽屉
   MainWindow.*              主界面：列表、筛选排序、托盘、贴边收起、拖动排序等
   TaskDialog.*              新建 / 编辑抽屉：备注、附件、处理过程、截止与优先级
-  SettingsDialog.*          设置：数据目录查看与切换
+  SettingsDialog.*          设置：多数据目录管理与活动目录切换
   ExportDialog.*            导出：CSV / Markdown、分组筛选
   GroupManagerDialog.*      分组管理：新增、重命名、删除（可迁移事项）
   VersionDialog.*           版本信息

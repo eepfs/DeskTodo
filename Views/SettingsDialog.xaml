@@ -55,37 +55,26 @@
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <TextBlock Text="应用数据目录" FontSize="11" Foreground="{DynamicResource B_Text2}"/>
-
-                        <Border Margin="0,6,0,0" CornerRadius="12" Background="{DynamicResource B_SubtleFill}"
-                                BorderBrush="{DynamicResource B_Line}" BorderThickness="1" Padding="12">
-                            <StackPanel>
-                                <TextBox x:Name="DataDirBox" Style="{StaticResource Input}" IsReadOnly="True"
-                                         TextWrapping="Wrap" MaxHeight="76" VerticalScrollBarVisibility="Auto"
-                                         FontSize="11.5" AutomationProperties.Name="应用数据目录路径"/>
-
-                                <Grid Margin="0,10,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button x:Name="ChangeBtn" Content="更改目录…" Style="{StaticResource AccentButton}"
-                                                Height="32" Padding="14,0" Click="Change_Click"
-                                                AutomationProperties.Name="更改数据目录"/>
-                                        <Button x:Name="OpenBtn" Content="打开位置" Style="{StaticResource GhostButton}"
-                                                Height="32" Margin="8,0,0,0" Padding="14,0" Click="Open_Click"
-                                                AutomationProperties.Name="打开数据目录"/>
-                                    </StackPanel>
-                                    <Button x:Name="ResetBtn" Content="使用默认目录" Style="{StaticResource ChipButton}"
-                                            FontSize="10.5" Foreground="{DynamicResource B_Text3}" Padding="6,3"
-                                            HorizontalAlignment="Right" VerticalAlignment="Center"
-                                            Visibility="Collapsed" Click="Reset_Click"
-                                            AutomationProperties.Name="使用默认目录"/>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <TextBlock x:Name="DefaultHint" FontSize="10.5" Foreground="{DynamicResource B_Text3}"
-                                   TextWrapping="Wrap" Margin="0,10,0,0"/>
-                        <TextBlock Text="更改后会把当前目录中的待办、分组、设置和附件全部复制到新目录，并立即切换。"
+                        <TextBlock Text="每个目录的数据完全独立，可分别存放不同类别的待办。点击目录即可切换。"
                                    FontSize="10.5" Foreground="{DynamicResource B_Text3}"
-                                   TextWrapping="Wrap" LineHeight="17" Margin="0,5,0,0"/>
+                                   TextWrapping="Wrap" LineHeight="17" Margin="0,4,0,0"/>
+
+                        <StackPanel x:Name="DirList" Margin="0,10,0,0"/>
+
+                        <Grid Margin="0,4,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="AddBtn" Content="添加目录…" Style="{StaticResource AccentButton}"
+                                        Height="32" Padding="14,0" Click="Add_Click"
+                                        AutomationProperties.Name="添加应用数据目录"/>
+                                <Button x:Name="OpenBtn" Content="打开当前位置" Style="{StaticResource GhostButton}"
+                                        Height="32" Margin="8,0,0,0" Padding="14,0" Click="Open_Click"
+                                        AutomationProperties.Name="打开当前数据目录"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="添加新目录时，可选择是否把当前目录中的待办、分组、设置和附件复制过去。"
+                                   FontSize="10.5" Foreground="{DynamicResource B_Text3}"
+                                   TextWrapping="Wrap" LineHeight="17" Margin="0,10,0,0"/>
 
                         <TextBlock x:Name="StatusText" Visibility="Collapsed" FontSize="10.5"
                                    TextWrapping="Wrap" Margin="0,10,0,0"/>
@@ -94,7 +83,7 @@
 
                 <!-- Footer -->
                 <Grid Grid.Row="2" Margin="0,10,0,0">
-                    <TextBlock Text="数据目录更改后立即生效" FontSize="9.5" Foreground="{DynamicResource B_Text3}"
+                    <TextBlock Text="切换目录后立即生效" FontSize="9.5" Foreground="{DynamicResource B_Text3}"
                                VerticalAlignment="Center"/>
                     <Button Content="完成" Style="{StaticResource AccentButton}" Width="86" Height="34"
                             HorizontalAlignment="Right" IsDefault="True" Click="Done_Click"
