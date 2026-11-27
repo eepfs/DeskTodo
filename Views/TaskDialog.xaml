@@ -1,4 +1,4 @@
-<Window x:Class="DeskTodo.TaskDialog"
+<Window x:Class="DeskTodo.Views.TaskDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="待办详情" Width="420" Height="640"

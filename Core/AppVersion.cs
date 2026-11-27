@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace DeskTodo
+namespace DeskTodo.Core
 {
     /// <summary>一次版本发布的信息。</summary>
     internal sealed class VersionRelease

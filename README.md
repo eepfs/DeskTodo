@@ -184,22 +184,25 @@ dotnet publish -c Release -r win-x64 --self-contained true \
 ## 项目结构
 
 ```
-DeskTodo.csproj          项目文件（net10.0-windows，WPF + WinForms）
-App.xaml / App.xaml.cs   应用入口、单实例控制、全局异常处理
-MainWindow.xaml(.cs)     主界面：列表、筛选排序、托盘、贴边收起、拖动排序等
-TaskDialog.xaml(.cs)     新建 / 编辑抽屉：标题、备注、附件、处理过程、截止与优先级
-SettingsDialog.*         设置：数据目录查看与切换
-ExportDialog.*           导出：CSV / Markdown、分组筛选
-GroupManagerDialog.*     分组管理：新增、重命名、删除（可迁移事项）
-VersionDialog.*          版本信息
-DockStrip.xaml(.cs)      贴边收起后的窄提示条（按优先级显示数量）
-AppVersion.cs            版本号与历次版本说明
-Models/                  数据模型：事项、分组、附件、处理记录
-Services/                存储、到期解析、导出、附件、主题、自启、排序等
-Themes/Dark.xaml         暗色主题颜色字典
-Themes/Light.xaml        浅色主题颜色字典
-Theme.xaml               全局控件样式与模板
-Assets/DeskTodo.ico      应用与托盘图标
+DeskTodo.csproj             项目文件（net10.0-windows，WPF + WinForms）
+App.xaml / App.xaml.cs      应用入口、单实例控制、全局异常处理
+Views/                      主窗口与全部对话框 / 侧边抽屉
+  MainWindow.*              主界面：列表、筛选排序、托盘、贴边收起、拖动排序等
+  TaskDialog.*              新建 / 编辑抽屉：备注、附件、处理过程、截止与优先级
+  SettingsDialog.*          设置：数据目录查看与切换
+  ExportDialog.*            导出：CSV / Markdown、分组筛选
+  GroupManagerDialog.*      分组管理：新增、重命名、删除（可迁移事项）
+  VersionDialog.*           版本信息
+  DockStrip.*               贴边收起后的窄提示条（按优先级显示数量）
+  IDrawerPanel.cs           侧边抽屉接口
+Core/AppVersion.cs          版本号与历次版本说明
+Models/                     数据模型：事项、分组、附件、处理记录
+Services/                   存储、到期解析、导出、附件、主题、自启、排序等
+Themes/Theme.xaml           全局控件样式与模板
+Themes/Dark.xaml            暗色主题颜色字典
+Themes/Light.xaml           浅色主题颜色字典
+Properties/AssemblyInfo.cs  程序集主题信息
+Assets/DeskTodo.ico         应用与托盘图标
 ```
 
 ---

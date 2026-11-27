@@ -9,7 +9,7 @@ using System.Windows.Media.Animation;
 using DeskTodo.Services;
 using Microsoft.Win32;
 
-namespace DeskTodo
+namespace DeskTodo.Views
 {
     /// <summary>设置侧边抽屉：查看和迁移应用数据目录。</summary>
     public partial class SettingsDialog : Window, IDrawerPanel

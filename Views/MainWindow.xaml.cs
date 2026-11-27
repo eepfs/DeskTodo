@@ -15,11 +15,12 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using DeskTodo.Core;
 using DeskTodo.Models;
 using DeskTodo.Services;
 using WF = System.Windows.Forms;
 
-namespace DeskTodo
+namespace DeskTodo.Views
 {
     public partial class MainWindow : Window
     {

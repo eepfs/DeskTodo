@@ -2,8 +2,9 @@ using System;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
+using DeskTodo.Core;
 
-namespace DeskTodo
+namespace DeskTodo.Views
 {
     /// <summary>版本信息侧边抽屉：按新到旧叠放历次版本的发布内容。</summary>
     public partial class VersionDialog : Window, IDrawerPanel

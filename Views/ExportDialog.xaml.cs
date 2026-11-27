@@ -11,7 +11,7 @@ using DeskTodo.Models;
 using DeskTodo.Services;
 using Microsoft.Win32;
 
-namespace DeskTodo
+namespace DeskTodo.Views
 {
     /// <summary>导出设置：格式、是否包含已完成、要导出的分组。作为侧边抽屉由主窗口定位。</summary>
     public partial class ExportDialog : Window, IDrawerPanel

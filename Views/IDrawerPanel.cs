@@ -1,4 +1,4 @@
-namespace DeskTodo
+namespace DeskTodo.Views
 {
     /// <summary>从主界面侧边滑出的面板。</summary>
     public interface IDrawerPanel

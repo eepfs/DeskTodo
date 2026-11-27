@@ -9,7 +9,7 @@ using System.Windows.Media.Animation;
 using DeskTodo.Models;
 using DeskTodo.Services;
 
-namespace DeskTodo
+namespace DeskTodo.Views
 {
     public enum GroupDeleteMode
     {

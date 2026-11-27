@@ -1,4 +1,4 @@
-﻿<Window x:Class="DeskTodo.MainWindow"
+﻿<Window x:Class="DeskTodo.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DeskTodo" Width="420" Height="640"

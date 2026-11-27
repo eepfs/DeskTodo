@@ -15,7 +15,7 @@ using DeskTodo.Models;
 using DeskTodo.Services;
 using Microsoft.Win32;
 
-namespace DeskTodo
+namespace DeskTodo.Views
 {
     /// <summary>侧边编辑面板：非模态窗口，由主窗口负责定位与结果处理。</summary>
     public partial class TaskDialog : Window, IDrawerPanel
