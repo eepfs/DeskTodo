@@ -1,0 +1,62 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 浅色主题：参考清爽的金融类移动端界面，纯白卡片 + 中性灰底 + 克制的蓝色主色，不使用渐变 -->
+    <SolidColorBrush x:Key="B_Text" Color="#171A21"/>
+    <SolidColorBrush x:Key="B_Text2" Color="#5D6472"/>
+    <SolidColorBrush x:Key="B_Text3" Color="#7C8391"/>
+    <SolidColorBrush x:Key="B_Accent" Color="#2563EB"/>
+    <SolidColorBrush x:Key="B_AccentFill" Color="#2563EB"/>
+    <SolidColorBrush x:Key="B_Line" Color="#ECEEF2"/>
+    <SolidColorBrush x:Key="B_Hover" Color="#0A000000"/>
+    <SolidColorBrush x:Key="B_Pressed" Color="#16000000"/>
+    <SolidColorBrush x:Key="B_SubtleFill" Color="#F3F4F7"/>
+    <SolidColorBrush x:Key="B_AccentSoft" Color="#E9EFFC"/>
+    <SolidColorBrush x:Key="B_AccentSoftText" Color="#1F4FBF"/>
+    <SolidColorBrush x:Key="B_High" Color="#D23F3F"/>
+    <SolidColorBrush x:Key="B_Med" Color="#B07000"/>
+    <SolidColorBrush x:Key="B_Low" Color="#2F6DA8"/>
+    <SolidColorBrush x:Key="B_HighSoft" Color="#1FD23F3F"/>
+    <SolidColorBrush x:Key="B_MedSoft" Color="#1FB07000"/>
+    <SolidColorBrush x:Key="B_LowSoft" Color="#1F2F6DA8"/>
+    <SolidColorBrush x:Key="B_SwitchOff" Color="#CBD1DB"/>
+    <SolidColorBrush x:Key="B_InputBg" Color="#F5F6F8"/>
+    <SolidColorBrush x:Key="B_InputBorder" Color="#E5E8ED"/>
+    <SolidColorBrush x:Key="B_InputBorderHover" Color="#CFD6DF"/>
+    <SolidColorBrush x:Key="B_InputBgFocus" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B_CardBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B_CardBorder" Color="#EAEDF2"/>
+    <SolidColorBrush x:Key="B_CardHoverBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B_CardHoverBorder" Color="#C9D3E0"/>
+    <SolidColorBrush x:Key="B_QuickBar" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B_QuickBarBorder" Color="#E7EAF0"/>
+    <SolidColorBrush x:Key="B_ChipBg" Color="#F1F3F6"/>
+    <SolidColorBrush x:Key="B_Track" Color="#E9ECF2"/>
+    <SolidColorBrush x:Key="B_CheckRing" Color="#C2C9D4"/>
+    <SolidColorBrush x:Key="B_ShellBorder" Color="#E7EAF0"/>
+    <SolidColorBrush x:Key="B_PopupBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B_PopupBorder" Color="#E5E8EE"/>
+    <SolidColorBrush x:Key="B_ToastBg" Color="#202329"/>
+    <SolidColorBrush x:Key="B_ToastBorder" Color="#2A2E36"/>
+    <SolidColorBrush x:Key="B_ToastText" Color="#F4F5F7"/>
+    <SolidColorBrush x:Key="B_ToastLink" Color="#9CBBFF"/>
+    <SolidColorBrush x:Key="B_TooltipBg" Color="#23262D"/>
+    <SolidColorBrush x:Key="B_TooltipBorder" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="B_TooltipText" Color="#F4F5F7"/>
+    <SolidColorBrush x:Key="B_ScrollThumb" Color="#26000000"/>
+    <SolidColorBrush x:Key="B_EmptyIconBg" Color="#F2F4F8"/>
+    <SolidColorBrush x:Key="B_Danger" Color="#D14343"/>
+    <SolidColorBrush x:Key="B_DangerStrong" Color="#BF3A3A"/>
+    <SolidColorBrush x:Key="B_ShadowFill" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B_Selection" Color="#402563EB"/>
+    <SolidColorBrush x:Key="B_WindowBg" Color="#F6F7F9"/>
+    <SolidColorBrush x:Key="B_DialogBg" Color="#FFFFFF"/>
+    <Color x:Key="C_Accent">#2563EB</Color>
+
+    <DropShadowEffect x:Key="ShadowWindow" BlurRadius="22" ShadowDepth="5" Direction="270"
+                      Opacity="0.16" Color="#101828"/>
+    <DropShadowEffect x:Key="ShadowPopup" BlurRadius="18" ShadowDepth="4" Direction="270"
+                      Opacity="0.14" Color="#101828"/>
+    <DropShadowEffect x:Key="ShadowToast" BlurRadius="14" ShadowDepth="3" Direction="270"
+                      Opacity="0.18" Color="#101828"/>
+</ResourceDictionary>

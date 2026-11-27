@@ -1,0 +1,43 @@
+# ---- Build output ----
+bin/
+obj/
+dist/
+
+# ---- Local code index / tooling data ----
+.codegraph/
+
+# ---- Local AI/dev notes (not published) ----
+agent.md
+
+# ---- Visual Studio / Rider ----
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+*.VC.db
+*.VC.VC.opendb
+
+# ---- NuGet ----
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# ---- Test / coverage ----
+TestResults/
+[Cc]overage*/
+*.trx
+*.coverage
+
+# ---- Logs / temp ----
+*.log
+*.tmp
+*.bak
+~$*
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+desktop.ini

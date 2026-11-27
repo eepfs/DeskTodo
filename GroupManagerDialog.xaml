@@ -1,0 +1,129 @@
+<Window x:Class="DeskTodo.GroupManagerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="分组管理" Width="420" Height="640"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="Manual"
+        FontFamily="Microsoft YaHei UI" FontSize="13"
+        Foreground="{DynamicResource B_Text}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <Style x:Key="GroupRow" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource B_Hover}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" ClipToBounds="True">
+        <Border Margin="20" CornerRadius="20" Background="{DynamicResource B_ShadowFill}"
+                Effect="{DynamicResource ShadowWindow}" IsHitTestVisible="False"/>
+
+        <Border Margin="20" CornerRadius="20" Background="{DynamicResource B_DialogBg}"
+                BorderBrush="{DynamicResource B_ShellBorder}" BorderThickness="1" Padding="18,14,18,14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Grid Grid.Row="0" Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="分组管理" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="每个事项属于一个分组，默认分组不可修改" FontSize="10.5"
+                                   Foreground="{DynamicResource B_Text2}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Click="Cancel_Click"
+                            VerticalAlignment="Top" ToolTip="关闭">
+                        <Viewbox Width="12" Height="12">
+                            <Path Data="M18,6 L6,18 M6,6 L18,18"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Viewbox>
+                    </Button>
+                </Grid>
+
+                <!-- Group list -->
+                <ScrollViewer Grid.Row="1" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="GroupList"/>
+                </ScrollViewer>
+
+                <!-- Create / rename -->
+                <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                    <Border Height="1" Background="{DynamicResource B_Line}" Margin="0,0,0,10"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid>
+                            <TextBox x:Name="NameBox" Style="{StaticResource Input}" Height="34" MaxLength="12"
+                                     TextChanged="NameBox_TextChanged" KeyDown="NameBox_KeyDown"/>
+                            <TextBlock x:Name="NamePlaceholder" Text="新分组名称（最多 12 字）" Margin="11,0,38,0"
+                                       FontSize="12" Foreground="{DynamicResource B_Text3}"
+                                       VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                        <Button x:Name="PrimaryBtn" Grid.Column="1" Content="添加" Style="{StaticResource AccentButton}"
+                                Width="76" Height="34" Margin="8,0,0,0" Click="Primary_Click"/>
+                    </Grid>
+
+                    <Grid Margin="0,6,0,0">
+                        <TextBlock x:Name="ErrorText" Visibility="Collapsed" FontSize="10.5"
+                                   Foreground="{DynamicResource B_Danger}" TextWrapping="Wrap"/>
+                        <Button x:Name="CancelRenameBtn" Content="取消重命名" Style="{StaticResource ChipButton}"
+                                FontSize="10.5" Foreground="{DynamicResource B_Text3}"
+                                HorizontalAlignment="Right" Visibility="Collapsed" Padding="6,2"
+                                Click="CancelRename_Click"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Footer -->
+                <Grid Grid.Row="3" Margin="0,10,0,0">
+                    <Button Content="完成" Style="{StaticResource AccentButton}" Width="86" Height="34"
+                            HorizontalAlignment="Right" Click="Done_Click" IsDefault="True"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Delete confirmation overlay: covers the whole drawer -->
+        <Border x:Name="DeleteOverlay" Margin="20" CornerRadius="20" Visibility="Collapsed" Panel.ZIndex="20"
+                Background="#99000000">
+            <Border Width="300" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Background="{DynamicResource B_PopupBg}" BorderBrush="{DynamicResource B_PopupBorder}"
+                    BorderThickness="1" CornerRadius="14" Padding="16,14">
+                <StackPanel>
+                    <TextBlock Text="删除分组" FontSize="14" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="DeleteText" FontSize="11.5" Foreground="{DynamicResource B_Text2}"
+                               TextWrapping="Wrap" Margin="0,8,0,12" LineHeight="18"/>
+                    <Button x:Name="DeleteWithTasksBtn" Style="{StaticResource GhostButton}"
+                            Foreground="{DynamicResource B_Danger}" Height="34" HorizontalAlignment="Stretch"
+                            Click="DeleteWithTasks_Click"/>
+                    <Button x:Name="MoveTasksBtn" Style="{StaticResource GhostButton}"
+                            Height="34" Margin="0,7,0,0" HorizontalAlignment="Stretch"
+                            Click="MoveTasks_Click"/>
+                    <Button Content="取消" Style="{StaticResource ChipButton}"
+                            HorizontalAlignment="Center" Margin="0,9,0,0" Padding="12,5"
+                            Click="CancelDelete_Click"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</Window>

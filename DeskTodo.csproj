@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>DeskTodo</AssemblyName>
+    <RootNamespace>DeskTodo</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>DeskTodo 桌面待办</Product>
+    <AssemblyTitle>DeskTodo 桌面待办</AssemblyTitle>
+    <Description>一款常驻桌面的 Windows 待办事项小组件</Description>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <ApplicationIcon>Assets\DeskTodo.ico</ApplicationIcon>
+  </PropertyGroup>
+
+</Project>

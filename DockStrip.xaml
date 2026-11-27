@@ -1,0 +1,40 @@
+<Window x:Class="DeskTodo.DockStripWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DeskTodo" Width="36" Height="96"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="Manual" ShowActivated="False"
+        FontFamily="Microsoft YaHei UI" FontSize="12"
+        Foreground="{DynamicResource B_Text}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        MouseEnter="Window_MouseEnter"
+        MouseLeave="Window_MouseLeave"
+        MouseLeftButtonUp="Window_MouseLeftButtonUp">
+
+    <Border x:Name="StripShell" CornerRadius="10" Background="{DynamicResource B_PopupBg}"
+            BorderBrush="{DynamicResource B_PopupBorder}" BorderThickness="1" Padding="2"
+            Cursor="Hand">
+        <StackPanel x:Name="Blocks" Orientation="Vertical">
+            <Border x:Name="HighBlock" Width="28" Height="28" CornerRadius="8" Margin="1"
+                    Background="{DynamicResource B_HighSoft}">
+                <TextBlock x:Name="HighCount" Text="0" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource B_High}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <Border x:Name="MidBlock" Width="28" Height="28" CornerRadius="8" Margin="1"
+                    Background="{DynamicResource B_MedSoft}">
+                <TextBlock x:Name="MidCount" Text="0" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource B_Med}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <Border x:Name="LowBlock" Width="28" Height="28" CornerRadius="8" Margin="1"
+                    Background="{DynamicResource B_LowSoft}">
+                <TextBlock x:Name="LowCount" Text="0" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource B_Low}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>
